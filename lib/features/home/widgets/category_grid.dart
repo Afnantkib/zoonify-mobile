@@ -1,8 +1,10 @@
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../utils/constants.dart';
+import 'package:zoonify/utils/app_colors.dart';
+import 'package:zoonify/utils/app_styles.dart';
+import 'package:zoonify/utils/constants.dart';
 
-/// Category grid widget
 class CategoryGrid extends StatelessWidget {
   const CategoryGrid({super.key});
 
@@ -13,8 +15,8 @@ class CategoryGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
+        crossAxisSpacing: AppStyles.spacingMd,
+        mainAxisSpacing: AppStyles.spacingMd,
         childAspectRatio: 1.0,
       ),
       itemCount: AppConstants.categories.length,
@@ -29,7 +31,7 @@ class CategoryGrid extends StatelessWidget {
   }
 }
 
-class _CategoryCard extends StatelessWidget {
+class _CategoryCard extends StatefulWidget {
   final String name;
   final IconData icon;
 
@@ -39,45 +41,48 @@ class _CategoryCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  State<_CategoryCard> createState() => _CategoryCardState();
+}
 
-    return Card(
-      elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
-        onTap: () {
-          // Navigate to search with category filter
-          context.push('/search?category=$name');
-        },
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                icon,
+class _CategoryCardState extends State<_CategoryCard> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        onTap: () => context.push('/search?category=${widget.name}'),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          decoration: BoxDecoration(
+            color: _isHovered ? AppColors.violet50 : AppColors.white,
+            borderRadius: BorderRadius.circular(AppStyles.radiusLg),
+            border: Border.all(
+              color: _isHovered ? AppColors.violet200 : AppColors.gray200,
+            ),
+            boxShadow: _isHovered ? AppStyles.shadowMd : [],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                widget.icon,
                 size: 32,
-                color: theme.colorScheme.onPrimaryContainer,
+                color: _isHovered ? AppColors.violet600 : AppColors.gray600,
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              name,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+              const SizedBox(height: AppStyles.spacingSm),
+              Text(
+                widget.name,
+                style: AppStyles.bodySm.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: _isHovered ? AppColors.violet600 : AppColors.gray900,
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

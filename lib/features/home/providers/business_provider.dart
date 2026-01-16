@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../models/business.dart';
-import '../../../mock_data/mock_businesses.dart';
+import 'package:zoonify/models/business.dart';
+import 'package:zoonify/mock_data/mock_businesses.dart';
 
 /// Provider for all businesses
 final allBusinessesProvider = Provider<List<Business>>((ref) {

@@ -1,153 +1,132 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import '../models/business.dart';
-import '../features/favorites/providers/favorites_provider.dart';
-import 'verified_badge.dart';
-import 'rating_display.dart';
 
-/// Business card widget for displaying business info
-class BusinessCard extends ConsumerWidget {
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zoonify/models/business.dart';
+import 'package:zoonify/utils/app_colors.dart';
+import 'package:zoonify/utils/app_styles.dart';
+
+class BusinessCard extends StatefulWidget {
   final Business business;
 
-  const BusinessCard({
-    super.key,
-    required this.business,
-  });
+  const BusinessCard({super.key, required this.business});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isFavorite = ref.watch(isBusinessFavoriteProvider(business.id));
+  State<BusinessCard> createState() => _BusinessCardState();
+}
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: InkWell(
-        onTap: () {
-          context.push('/business/${business.id}');
-        },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Business image
-            Stack(
-              children: [
-                Image.network(
-                  business.imageUrl,
-                  height: 160,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      height: 160,
-                      color: Colors.grey[300],
-                      child: const Icon(Icons.business, size: 50),
-                    );
-                  },
-                ),
-                // Favorite button
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 4,
-                        ),
-                      ],
-                    ),
-                    child: IconButton(
-                      icon: Icon(
-                        isFavorite ? Icons.favorite : Icons.favorite_border,
-                        color: isFavorite ? Colors.red : Colors.grey[700],
-                      ),
-                      onPressed: () {
-                        ref.read(favoritesProvider.notifier).toggle(business.id);
-                      },
-                    ),
-                  ),
-                ),
-              ],
+class _BusinessCardState extends State<BusinessCard> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        onTap: () => context.push('/business/${widget.business.id}'),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(AppStyles.radiusLg),
+            border: Border.all(
+              color: _isHovered ? AppColors.violet300 : AppColors.gray200,
             ),
-            
-            // Business info
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Name and verified badge
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          business.name,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (business.isVerified) ...[
-                        const SizedBox(width: 4),
-                        const VerifiedBadge(),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  
-                  // Category
-                  Text(
-                    business.category,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey[600],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  
-                  // Rating and distance
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      RatingDisplay(
-                        rating: business.rating,
-                        reviewsCount: business.reviewsCount,
-                      ),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.location_on,
-                            size: 14,
-                            color: Colors.grey[600],
-                          ),
-                          const SizedBox(width: 2),
-                          Text(
-                            '${business.distanceKm.toStringAsFixed(1)} km',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+            boxShadow: _isHovered ? AppStyles.shadowLg : AppStyles.shadowSm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHeader(),
+              _buildBody(),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return ClipRRect(
+      borderRadius: const BorderRadius.only(
+        topLeft: Radius.circular(AppStyles.radiusLg),
+        topRight: Radius.circular(AppStyles.radiusLg),
+      ),
+      child: Stack(
+        children: [
+          Image.network(
+            widget.business.imageUrl,
+            height: 150,
+            width: double.infinity,
+            fit: BoxFit.cover,
+          ),
+          Positioned(
+            top: AppStyles.spacingMd,
+            right: AppStyles.spacingMd,
+            child: _buildFavoriteButton(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFavoriteButton() {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.black.withOpacity(0.5),
+        shape: BoxShape.circle,
+      ),
+      child: IconButton(
+        icon: const Icon(Icons.favorite_border, color: AppColors.white),
+        onPressed: () { /* Handle favorite */ },
+      ),
+    );
+  }
+
+  Widget _buildBody() {
+    return Padding(
+      padding: const EdgeInsets.all(AppStyles.spacingMd),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildCategory(),
+          const SizedBox(height: AppStyles.spacingXs),
+          Text(widget.business.name, style: AppStyles.h5),
+          const SizedBox(height: AppStyles.spacingXs),
+          Text(widget.business.description, style: AppStyles.bodySm),
+          const SizedBox(height: AppStyles.spacingSm),
+          _buildRating(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCategory() {
+    return Text(
+      widget.business.category.toUpperCase(),
+      style: AppStyles.bodyXs.copyWith(
+        color: AppColors.violet600,
+        fontWeight: FontWeight.bold,
+        letterSpacing: 0.5,
+      ),
+    );
+  }
+
+  Widget _buildRating() {
+    return Row(
+      children: [
+        const Icon(Icons.star, color: AppColors.yellow400, size: 20),
+        const SizedBox(width: AppStyles.spacingXxs),
+        Text(
+          widget.business.rating.toString(),
+          style: AppStyles.body.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(width: AppStyles.spacingXs),
+        Text(
+          '(${widget.business.reviewsCount} reviews)',
+          style: AppStyles.bodySm.copyWith(color: AppColors.gray500),
+        ),
+      ],
     );
   }
 }
